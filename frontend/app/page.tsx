@@ -1,6 +1,7 @@
 import { Loader } from "@googlemaps/js-api-loader";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+
+const API_BASE_URL = "http://localhost:8000";
 
 interface FloodRiskData {
   riskLevel: "Low" | "Medium" | "High" | "Very High";
@@ -59,5 +60,99 @@ export default function FloodDetectionSystem() {
     };
     initMap();
   }, []);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const callAPI = async (endpoint: string, data: any) => {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      method: "POST",
+      headers: endpoint.includes("coordinates")
+        ? { "Content-Type": "application/json" }
+        : {},
+      body: endpoint.includes("coordinates") ? JSON.stringify(data) : data,
+    });
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+    return response.json();
+  };
+
+  const handleCoordinateSubmit = async () => {
+    if (!inputLat || !inputLng) {
+      setAlertMessage("Please enter both latitude and longitude");
+      setShowAlert(true);
+      return;
+    }
+
+    const lat = parseFloat(inputLat);
+    const lng = parseFloat(inputLng);
+
+    if (
+      isNaN(lat) ||
+      isNaN(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      setAlertMessage(
+        "Please enter valid coordinates (Lat: -90 to 90, Lng: -180 to 180)"
+      );
+      setShowAlert(true);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const apiResponse = await callAPI("/api/analyze/coordinates", {
+        latitude: lat,
+        longitude: lng,
+      });
+      const riskData: FloodRiskData = {
+        riskLevel: apiResponse.risk_level,
+        description: apiResponse.description,
+        recommendations: apiResponse.recommendations,
+        elevation: apiResponse.elevation,
+        distanceFromWater: apiResponse.distance_from_water,
+      };
+      setFloodRisk(riskData);
+      setAiAnalysis(apiResponse.ai_analysis || "");
+
+      // Update map
+      if (map) {
+        map.setCenter({ lat, lng });
+        map.setZoom(15);
+        map.data.forEach((feature) => map.data.remove(feature));
+        new google.maps.Marker({
+          position: { lat, lng },
+          map,
+          title: "Selected Location",
+        });
+        const riskColor =
+          riskData.riskLevel === "Very High"
+            ? "#FF0000"
+            : riskData.riskLevel === "High"
+              ? "#FF6600"
+              : riskData.riskLevel === "Medium"
+                ? "#FFCC00"
+                : "#00FF00";
+        new google.maps.Circle({
+          strokeColor: riskColor,
+          strokeOpacity: 0.8,
+          strokeWeight: 2,
+          fillColor: riskColor,
+          fillOpacity: 0.35,
+          map,
+          center: { lat, lng },
+          radius: 1000,
+        });
+      }
+    } catch (error) {
+      console.error("Error analyzing coordinates:", error);
+      setAlertMessage(
+        "Error analyzing coordinates. Please check if the backend server is running."
+      );
+      setShowAlert(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 }
 
