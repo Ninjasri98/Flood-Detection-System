@@ -1,4 +1,9 @@
+"use client";
+/* eslint-disable jsx-a11y/alt-text */
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader } from "@googlemaps/js-api-loader";
+import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const API_BASE_URL = "http://localhost:8000";
@@ -205,6 +210,82 @@ export default function FloodDetectionSystem() {
       setIsLoading(false);
     }
   };
+
+  const getRiskVariant = (riskLevel: string) =>
+    riskLevel === "Very High" || riskLevel === "High"
+      ? "destructive"
+      : riskLevel === "Medium"
+        ? "secondary"
+        : "default";
+  const getRiskIcon = (riskLevel: string) =>
+    riskLevel === "Very High" || riskLevel === "High" ? (
+      <AlertTriangle className="h-4 w-4" />
+    ) : riskLevel === "Medium" ? (
+      <Info className="h-4 w-4" />
+    ) : (
+      <CheckCircle className="h-4 w-4" />
+    );
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
+
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center mb-4">
+            <div className="p-3 bg-blue-100 rounded-full mr-4">
+              <Globe className="h-8 w-8 text-blue-600" />
+            </div>
+            <h1 className="text-3xl font-bold text-slate-900">
+              Flood Detection System
+            </h1>
+          </div>
+          <p className="text-slate-600">
+            Analyze flood risk using coordinates or upload images for AI-powered
+            terrain analysis
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Input Section */}
+          <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Shield className="h-5 w-5 text-blue-600" />
+                Analysis Methods
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Tabs
+                value={analysisType}
+                onValueChange={(value) =>
+                  setAnalysisType(value as "coordinates" | "image")
+                }
+                className="w-full"
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger
+                    value="coordinates"
+                    className="flex items-center gap-2"
+                  >
+                    <MapPin className="h-4 w-4" />
+                    Coordinates
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="image"
+                    className="flex items-center gap-2"
+                  >
+                    <Image className="h-4 w-4"  />
+                    Image Analysis
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+
+  )
 
 }
 
