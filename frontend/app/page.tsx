@@ -1,9 +1,12 @@
 "use client";
+import { Button } from "@/components/ui/button";
 /* eslint-disable jsx-a11y/alt-text */
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader } from "@googlemaps/js-api-loader";
-import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image } from "lucide-react";
+import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const API_BASE_URL = "http://localhost:8000";
@@ -274,10 +277,54 @@ export default function FloodDetectionSystem() {
                     value="image"
                     className="flex items-center gap-2"
                   >
-                    <Image className="h-4 w-4"  />
+                    <Image className="h-4 w-4" />
                     Image Analysis
                   </TabsTrigger>
                 </TabsList>
+                <TabsContent value="coordinates" className="space-y-4 mt-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="latitude">Latitude</Label>
+                      <Input
+                        id="latitude"
+                        type="number"
+                        step="any"
+                        placeholder="40.7128"
+                        value={inputLat}
+                        onChange={(e) => setInputLat(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="longitude">Longitude</Label>
+                      <Input
+                        id="longitude"
+                        type="number"
+                        step="any"
+                        placeholder="-74.0060"
+                        value={inputLng}
+                        onChange={(e) => setInputLng(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button
+                    onClick={handleCoordinateSubmit}
+                    disabled={isLoading}
+                    className="w-full"
+                    size="lg"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <MapPin className="mr-2 h-4 w-4" />
+                        Analyze Coordinates
+                      </>
+                    )}
+                  </Button>
+                </TabsContent>
               </Tabs>
             </CardContent>
           </Card>
