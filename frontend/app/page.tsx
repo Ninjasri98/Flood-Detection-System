@@ -154,5 +154,57 @@ export default function FloodDetectionSystem() {
       setIsLoading(false);
     }
   };
+
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 10 * 1024 * 1024 || !file.type.startsWith("image/")) {
+        setAlertMessage(
+          file.size > 10 * 1024 * 1024
+            ? "Image size must be less than 10MB"
+            : "Please select a valid image file"
+        );
+        setShowAlert(true);
+        return;
+      }
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => setImagePreview(e.target?.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleImageAnalysis = async () => {
+    if (!selectedImage) {
+      setAlertMessage("Please select an image first");
+      setShowAlert(true);
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedImage);
+      const apiResponse = await callAPI("/api/analyze/image", formData);
+      const riskData: FloodRiskData = {
+        riskLevel: apiResponse.risk_level,
+        description: apiResponse.description,
+        recommendations: apiResponse.recommendations,
+        elevation: apiResponse.elevation,
+        distanceFromWater: apiResponse.distance_from_water,
+      };
+      setFloodRisk(riskData);
+      setAiAnalysis(apiResponse.ai_analysis || "");
+    } catch (error) {
+      console.error("Error analyzing image:", error);
+      setAlertMessage(
+        "Error analyzing image. Please check if the backend server is running."
+      );
+      setShowAlert(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
 }
 
