@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader } from "@googlemaps/js-api-loader";
-import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image, Loader2 } from "lucide-react";
+import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image, Loader2, Camera, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const API_BASE_URL = "http://localhost:8000";
@@ -324,6 +324,86 @@ export default function FloodDetectionSystem() {
                       </>
                     )}
                   </Button>
+                </TabsContent>
+                <TabsContent value="image" className="space-y-4 mt-4">
+                  <div className="space-y-4">
+                    <div className="border-2 border-dashed border-slate-300 rounded-lg p-6 text-center">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleImageUpload}
+                        className="hidden"
+                      />
+                      {!imagePreview ? (
+                        <div className="space-y-4">
+                          <Upload className="h-12 w-12 mx-auto text-slate-400" />
+                          <div>
+                            <p className="text-sm font-medium text-slate-700">
+                              Upload terrain image
+                            </p>
+                            <p className="text-xs text-slate-500 mt-1">
+                              JPG, PNG, or GIF up to 10MB
+                            </p>
+                          </div>
+                          <Button
+                            onClick={() => fileInputRef.current?.click()}
+                            variant="outline"
+                            size="sm"
+                          >
+                            <Camera className="mr-2 h-4 w-4" />
+                            Choose Image
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            className="max-h-48 mx-auto rounded-lg shadow-sm"
+                          />
+                          <div className="flex gap-2 justify-center">
+                            <Button
+                              onClick={() => fileInputRef.current?.click()}
+                              variant="outline"
+                              size="sm"
+                            >
+                              <Camera className="mr-2 h-4 w-4" />
+                              Change Image
+                            </Button>
+                            <Button
+                              onClick={() => {
+                                setSelectedImage(null);
+                                setImagePreview("");
+                              }}
+                              variant="outline"
+                              size="sm"
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <Button
+                      onClick={handleImageAnalysis}
+                      disabled={isLoading || !selectedImage}
+                      className="w-full"
+                      size="lg"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Analyzing...
+                        </>
+                      ) : (
+                        <>
+                          <Image className="mr-2 h-4 w-4" />
+                          Analyze Image
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </TabsContent>
               </Tabs>
             </CardContent>
