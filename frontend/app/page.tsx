@@ -1,4 +1,5 @@
 "use client";
+import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 /* eslint-disable jsx-a11y/alt-text */
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader } from "@googlemaps/js-api-loader";
-import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image, Loader2, Camera, Upload } from "lucide-react";
+import { AlertTriangle, CheckCircle, Globe, Info, MapPin, Shield, Image, Loader2, Camera, Upload, Map } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 const API_BASE_URL = "http://localhost:8000";
@@ -409,7 +410,42 @@ export default function FloodDetectionSystem() {
             </CardContent>
           </Card>
         </div>
+        <Card className="shadow-lg border-0 bg-white/80 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="h-5 w-5 text-green-600" />
+              Interactive Map
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {mapError ? (
+              <div className="w-full h-80 rounded-lg border border-slate-200 bg-slate-50 flex flex-col items-center justify-center">
+                <Map className="h-16 w-16 text-slate-300 mb-4" />
+                <h3 className="text-lg font-semibold text-slate-700 mb-2">
+                  Map Not Available
+                </h3>
+                <p className="text-slate-500 text-center max-w-md">
+                  To enable the interactive map, set up a Google Maps API key in
+                  .env.local
+                </p>
+              </div>
+            ) : (
+              <div
+                ref={mapRef}
+                className="w-full h-80 rounded-lg border border-slate-200"
+              />
+            )}
+          </CardContent>
+        </Card>
       </div>
+      <AlertDialog open={showAlert} onOpenChange={setShowAlert}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Input Error</AlertDialogTitle>
+            <AlertDialogDescription>{alertMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
 
   )
